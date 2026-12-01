@@ -1,0 +1,138 @@
+{
+  "condition_id": "proto-hip",
+  "condition": "Hip Replacement",
+  "name": "Post-Op Hip Replacement",
+  "languages": ["en", "hi"],
+  "questions": [
+    {
+      "id": "q_temp",
+      "field": "temperature_c",
+      "type": "number",
+      "min": 30.0,
+      "max": 45.0,
+      "confirm": true,
+      "text": {
+        "en": "What is your body temperature in degrees Celsius today? Say normal if around 37.",
+        "hi": "Aaj aapke sharir ka taapman Celsius mein kitna hai? Agar samanya hai toh normal bolein."
+      },
+      "relevance": "Post-operative fever suggests surgical site infection"
+    },
+    {
+      "id": "q_wound",
+      "field": "wound_status",
+      "type": "choice",
+      "choices": ["clean", "redness", "swelling", "discharge", "opening"],
+      "confirm": false,
+      "text": {
+        "en": "How does your hip surgical incision look today: clean and dry, or is there any redness, swelling, or fluid drainage?",
+        "hi": "Aaj aapke operation ke ghaav ki sthiti kaisi hai: saaf aur sukha, ya usmein laali, sujan ya paani aa raha hai?"
+      },
+      "relevance": "Early detection of surgical site infection or dehiscence"
+    },
+    {
+      "id": "q_calf",
+      "field": "calf_pain",
+      "type": "boolean",
+      "confirm": false,
+      "text": {
+        "en": "Do you have any one-sided pain, warmth, or swelling in your calf or lower leg?",
+        "hi": "Kya aapki ek taang ya pindli mein dard, garmi ya sujan mehsoos ho rahi hai?"
+      },
+      "relevance": "Screening for deep vein thrombosis (DVT)"
+    },
+    {
+      "id": "q_pain",
+      "field": "pain_score",
+      "type": "scale",
+      "min": 0,
+      "max": 10,
+      "confirm": true,
+      "text": {
+        "en": "On a scale from 0 to 10, how severe is your hip pain today?",
+        "hi": "0 se 10 ke beech, aaj aapke kulhe mein dard kitna hai?"
+      },
+      "relevance": "Tracks post-op pain control and sudden spikes"
+    },
+    {
+      "id": "q_breath",
+      "field": "breathlessness",
+      "type": "scale",
+      "min": 0,
+      "max": 10,
+      "confirm": false,
+      "text": {
+        "en": "On a scale from 0 to 10, are you having any shortness of breath?",
+        "hi": "0 se 10 ke beech, kya aapko saans phoolne ki koi takleef hai?"
+      },
+      "relevance": "Screening for pulmonary embolism after orthopedic surgery"
+    },
+    {
+      "id": "q_meds",
+      "field": "med_adherence",
+      "type": "boolean",
+      "confirm": false,
+      "text": {
+        "en": "Have you taken all of your prescribed blood thinners and pain medications today?",
+        "hi": "Kya aapne aaj apni sabhi khoon patla karne wali aur dard ki dawaiyan li hain?"
+      },
+      "relevance": "Anticoagulant adherence prevents post-op DVT/PE"
+    }
+  ],
+  "red_flag_rules": [
+    {
+      "id": "hip_fever",
+      "description": "Post-op fever >= 38.0 C",
+      "field": "temperature_c",
+      "op": "gte",
+      "value": 38.0,
+      "points": 50,
+      "hard": true
+    },
+    {
+      "id": "hip_wound_infection",
+      "description": "Surgical wound shows redness, swelling, discharge, or opening",
+      "field": "wound_status",
+      "op": "in",
+      "value": ["redness", "swelling", "discharge", "opening"],
+      "points": 45,
+      "hard": true
+    },
+    {
+      "id": "hip_calf_dvt",
+      "description": "One-sided calf pain or swelling (possible DVT)",
+      "field": "calf_pain",
+      "op": "eq",
+      "value": true,
+      "points": 55,
+      "hard": true
+    },
+    {
+      "id": "hip_pain_high",
+      "description": "Severe hip pain >= 7 / 10",
+      "field": "pain_score",
+      "op": "gte",
+      "value": 7,
+      "points": 35,
+      "hard": false
+    },
+    {
+      "id": "hip_breathlessness",
+      "description": "New breathlessness >= 5 / 10 (possible PE)",
+      "field": "breathlessness",
+      "op": "gte",
+      "value": 5,
+      "points": 55,
+      "hard": true,
+      "emergency": true
+    },
+    {
+      "id": "hip_med_missed",
+      "description": "Missed prescribed blood thinner / post-op medication",
+      "field": "med_adherence",
+      "op": "eq",
+      "value": false,
+      "points": 35,
+      "hard": false
+    }
+  ]
+}

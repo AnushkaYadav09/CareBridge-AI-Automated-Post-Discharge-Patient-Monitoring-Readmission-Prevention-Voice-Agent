@@ -1,0 +1,140 @@
+{
+  "condition_id": "proto-cardiac-surgery",
+  "condition": "Cardiac Surgery",
+  "name": "Post-Op Cardiac Surgery (CABG / Valve)",
+  "languages": ["en", "hi"],
+  "questions": [
+    {
+      "id": "q_pain",
+      "field": "pain_score",
+      "type": "scale",
+      "min": 0,
+      "max": 10,
+      "confirm": true,
+      "text": {
+        "en": "On a scale from 0 to 10, do you have any chest pain or pressure beyond normal incision soreness?",
+        "hi": "0 se 10 ke beech, kya aapko seene mein dard ya dabav mehsoos ho raha hai?"
+      },
+      "relevance": "Post-CABG ischemia or pericardial complication check"
+    },
+    {
+      "id": "q_breath",
+      "field": "breathlessness",
+      "type": "scale",
+      "min": 0,
+      "max": 10,
+      "confirm": false,
+      "text": {
+        "en": "From 0 to 10, are you having any shortness of breath at rest or while walking?",
+        "hi": "0 se 10 ke beech, kya aapko aaram karte samay ya chalte samay saans phool rahi hai?"
+      },
+      "relevance": "Pleural effusion or heart failure screening"
+    },
+    {
+      "id": "q_temp",
+      "field": "temperature_c",
+      "type": "number",
+      "min": 30.0,
+      "max": 45.0,
+      "confirm": true,
+      "text": {
+        "en": "What is your body temperature in degrees Celsius today?",
+        "hi": "Aaj aapke sharir ka taapman Celsius mein kitna hai?"
+      },
+      "relevance": "Sternal wound infection screening"
+    },
+    {
+      "id": "q_wound",
+      "field": "wound_status",
+      "type": "choice",
+      "choices": ["clean", "redness", "swelling", "discharge", "opening"],
+      "confirm": false,
+      "text": {
+        "en": "How does your chest or leg surgical incision look today: clean and dry, or is there redness, swelling, or drainage?",
+        "hi": "Aaj aapke seene ya pair ke operation ka ghaav kaisa hai: saaf aur sukha, ya laali/sujan/paani hai?"
+      },
+      "relevance": "Deep sternal wound infection detection"
+    },
+    {
+      "id": "q_weight",
+      "field": "weight_kg",
+      "type": "number",
+      "min": 20.0,
+      "max": 300.0,
+      "confirm": true,
+      "text": {
+        "en": "What was your weight in kilograms this morning?",
+        "hi": "Aaj subah aapka wazan kitne kilogram tha?"
+      },
+      "relevance": "Fluid retention monitoring"
+    },
+    {
+      "id": "q_meds",
+      "field": "med_adherence",
+      "type": "boolean",
+      "confirm": false,
+      "text": {
+        "en": "Did you take all of your prescribed blood thinners and heart medications today?",
+        "hi": "Kya aapne aaj apni sabhi dil aur khoon patla karne wali dawaiyan li hain?"
+      },
+      "relevance": "Antiplatelet/anticoagulant adherence"
+    }
+  ],
+  "red_flag_rules": [
+    {
+      "id": "cs_chest_pain",
+      "description": "Chest pain or pressure >= 6 / 10",
+      "field": "pain_score",
+      "op": "gte",
+      "value": 6,
+      "points": 55,
+      "hard": true,
+      "emergency": true
+    },
+    {
+      "id": "cs_breathlessness",
+      "description": "Significant breathlessness >= 6 / 10",
+      "field": "breathlessness",
+      "op": "gte",
+      "value": 6,
+      "points": 50,
+      "hard": true
+    },
+    {
+      "id": "cs_fever",
+      "description": "Fever >= 38.0 C",
+      "field": "temperature_c",
+      "op": "gte",
+      "value": 38.0,
+      "points": 45,
+      "hard": true
+    },
+    {
+      "id": "cs_wound",
+      "description": "Sternal/graft wound redness, swelling, discharge, or opening",
+      "field": "wound_status",
+      "op": "in",
+      "value": ["redness", "swelling", "discharge", "opening"],
+      "points": 50,
+      "hard": true
+    },
+    {
+      "id": "cs_weight_gain",
+      "description": "Weight gain >= 1.5 kg from baseline",
+      "field": "weight_kg",
+      "op": "delta_gte",
+      "value": 1.5,
+      "points": 40,
+      "hard": true
+    },
+    {
+      "id": "cs_med_missed",
+      "description": "Missed cardiac / blood thinner medication",
+      "field": "med_adherence",
+      "op": "eq",
+      "value": false,
+      "points": 35,
+      "hard": false
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+# Environment
+.env
+.env.*
+!.env.example
+
+# WhatsApp Gateway session credentials (never commit to Git)
+auth_info/
+services/whatsapp_gateway/auth_info/
+baileys_auth/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+dist/
+build/
+*.egg-info/
+.eggs/
+
+# SQLite
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node
+node_modules/
+.next/
+out/
+
+# Logs
+*.log
+logs/
+
+# Coverage
+htmlcov/
+.coverage
+.coverage.*
+
+# ngrok
+ngrok.yml

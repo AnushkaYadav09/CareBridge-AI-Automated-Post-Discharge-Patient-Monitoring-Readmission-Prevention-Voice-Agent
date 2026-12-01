@@ -1,0 +1,115 @@
+{
+  "condition_id": "proto-abdominal",
+  "condition": "Abdominal Surgery",
+  "name": "Post-Op Abdominal Surgery",
+  "languages": ["en", "hi"],
+  "questions": [
+    {
+      "id": "q_temp",
+      "field": "temperature_c",
+      "type": "number",
+      "min": 30.0,
+      "max": 45.0,
+      "confirm": true,
+      "text": {
+        "en": "What is your body temperature in degrees Celsius today? Say normal if around 37.",
+        "hi": "Aaj aapke sharir ka taapman Celsius mein kitna hai? Samanya ho toh normal bolein."
+      },
+      "relevance": "Detects post-operative infection or abscess"
+    },
+    {
+      "id": "q_wound",
+      "field": "wound_status",
+      "type": "choice",
+      "choices": ["clean", "redness", "swelling", "discharge", "opening"],
+      "confirm": false,
+      "text": {
+        "en": "How does your abdominal incision look today: clean and dry, or is there redness, swelling, or fluid drainage?",
+        "hi": "Aaj aapke pet ke operation ka ghaav kaisa hai: saaf aur sukha, ya usmein laali, sujan ya paani aa raha hai?"
+      },
+      "relevance": "Surgical site infection screening"
+    },
+    {
+      "id": "q_pain",
+      "field": "pain_score",
+      "type": "scale",
+      "min": 0,
+      "max": 10,
+      "confirm": true,
+      "text": {
+        "en": "On a scale from 0 to 10, how severe is your abdominal pain today?",
+        "hi": "0 se 10 ke beech, aaj aapke pet mein dard kitna hai?"
+      },
+      "relevance": "Rising abdominal pain can indicate anastomotic leak or obstruction"
+    },
+    {
+      "id": "q_swelling",
+      "field": "swelling",
+      "type": "boolean",
+      "confirm": false,
+      "text": {
+        "en": "Are you having persistent nausea, vomiting, or new abdominal bloating?",
+        "hi": "Kya aapko lagatar ulti, matli ya pet mein nayi sujan mehsoos ho rahi hai?"
+      },
+      "relevance": "Post-op ileus / obstruction check"
+    },
+    {
+      "id": "q_meds",
+      "field": "med_adherence",
+      "type": "boolean",
+      "confirm": false,
+      "text": {
+        "en": "Have you been able to keep fluids down and take your prescribed medications today?",
+        "hi": "Kya aap aaj paani aur apni sabhi dawaiyan bina ulti ke le paaye hain?"
+      },
+      "relevance": "Oral tolerance and medication adherence"
+    }
+  ],
+  "red_flag_rules": [
+    {
+      "id": "abd_fever",
+      "description": "Post-op fever >= 38.0 C",
+      "field": "temperature_c",
+      "op": "gte",
+      "value": 38.0,
+      "points": 50,
+      "hard": true
+    },
+    {
+      "id": "abd_wound",
+      "description": "Abdominal wound redness, swelling, discharge, or opening",
+      "field": "wound_status",
+      "op": "in",
+      "value": ["redness", "swelling", "discharge", "opening"],
+      "points": 45,
+      "hard": true
+    },
+    {
+      "id": "abd_pain_high",
+      "description": "Severe abdominal pain >= 7 / 10",
+      "field": "pain_score",
+      "op": "gte",
+      "value": 7,
+      "points": 45,
+      "hard": true
+    },
+    {
+      "id": "abd_vomiting_bloating",
+      "description": "Persistent nausea, vomiting, or abdominal distension",
+      "field": "swelling",
+      "op": "eq",
+      "value": true,
+      "points": 35,
+      "hard": false
+    },
+    {
+      "id": "abd_med_missed",
+      "description": "Unable to tolerate oral medications",
+      "field": "med_adherence",
+      "op": "eq",
+      "value": false,
+      "points": 35,
+      "hard": false
+    }
+  ]
+}

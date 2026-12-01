@@ -1,0 +1,149 @@
+{
+  "condition_id": "proto-chf",
+  "condition": "CHF",
+  "name": "Congestive Heart Failure (CHF)",
+  "languages": ["en", "hi"],
+  "questions": [
+    {
+      "id": "q_weight",
+      "field": "weight_kg",
+      "type": "number",
+      "min": 20.0,
+      "max": 300.0,
+      "confirm": true,
+      "text": {
+        "en": "What was your weight in kilograms this morning?",
+        "hi": "Aaj subah aapka wazan kitne kilogram tha?"
+      },
+      "relevance": "Sudden weight gain indicates fluid retention in CHF"
+    },
+    {
+      "id": "q_breath",
+      "field": "breathlessness",
+      "type": "scale",
+      "min": 0,
+      "max": 10,
+      "confirm": false,
+      "text": {
+        "en": "On a scale from 0 to 10, how breathless do you feel today, especially when lying flat or walking?",
+        "hi": "0 se 10 ke paimane par, aaj aapko saans lene mein kitni takleef ho rahi hai?"
+      },
+      "relevance": "Worsening dyspnea is a primary CHF decompensation sign"
+    },
+    {
+      "id": "q_swelling",
+      "field": "swelling",
+      "type": "boolean",
+      "confirm": false,
+      "text": {
+        "en": "Have you noticed any new or increased swelling in your feet, ankles, or legs?",
+        "hi": "Kya aapke pairon, takhnon ya taangon mein nayi ya badhi hui sujan hai?"
+      },
+      "relevance": "Peripheral edema suggests fluid overload"
+    },
+    {
+      "id": "q_temp",
+      "field": "temperature_c",
+      "type": "number",
+      "min": 30.0,
+      "max": 45.0,
+      "confirm": true,
+      "text": {
+        "en": "What is your body temperature in degrees Celsius today? Say normal if around 37.",
+        "hi": "Aaj aapke sharir ka taapman Celsius mein kitna hai? Agar samanya hai toh normal bolein."
+      },
+      "relevance": "Fever can trigger cardiac decompensation"
+    },
+    {
+      "id": "q_pain",
+      "field": "pain_score",
+      "type": "scale",
+      "min": 0,
+      "max": 10,
+      "confirm": true,
+      "text": {
+        "en": "How would you rate any chest discomfort or pain today from 0 to 10?",
+        "hi": "0 se 10 ke beech, aaj aapke seene mein dard ya bechaini kitni hai?"
+      },
+      "relevance": "Chest pain may require immediate cardiac escalation"
+    },
+    {
+      "id": "q_meds",
+      "field": "med_adherence",
+      "type": "boolean",
+      "confirm": false,
+      "text": {
+        "en": "Did you take all of your prescribed heart and water-pill medications as scheduled today?",
+        "hi": "Kya aapne aaj apni sabhi dil aur sujan ki dawaiyan samay par li hain?"
+      },
+      "relevance": "Diuretic and guideline-directed therapy adherence"
+    }
+  ],
+  "red_flag_rules": [
+    {
+      "id": "chf_weight_gain",
+      "description": "Weight increased by >= 1.5 kg from baseline or prior check-in",
+      "field": "weight_kg",
+      "op": "delta_gte",
+      "value": 1.5,
+      "points": 45,
+      "hard": true
+    },
+    {
+      "id": "chf_breathlessness_high",
+      "description": "Significant breathlessness (score >= 6 / 10)",
+      "field": "breathlessness",
+      "op": "gte",
+      "value": 6,
+      "points": 50,
+      "hard": true
+    },
+    {
+      "id": "chf_swelling",
+      "description": "New or worsening ankle/leg swelling reported",
+      "field": "swelling",
+      "op": "eq",
+      "value": true,
+      "points": 35,
+      "hard": false
+    },
+    {
+      "id": "chf_med_missed",
+      "description": "Missed prescribed heart/diuretic medication",
+      "field": "med_adherence",
+      "op": "eq",
+      "value": false,
+      "points": 30,
+      "hard": false
+    },
+    {
+      "id": "chf_fever",
+      "description": "Fever >= 38.0 C",
+      "field": "temperature_c",
+      "op": "gte",
+      "value": 38.0,
+      "points": 40,
+      "hard": true
+    },
+    {
+      "id": "chf_pain_high",
+      "description": "Chest pain or discomfort >= 6 / 10",
+      "field": "pain_score",
+      "op": "gte",
+      "value": 6,
+      "points": 55,
+      "hard": true,
+      "emergency": true
+    },
+    {
+      "id": "chf_low_spo2",
+      "description": "Low oxygen saturation (SpO2 <= 91%)",
+      "field": "spo2",
+      "op": "lte",
+      "value": 91,
+      "points": 55,
+      "hard": true,
+      "emergency": true
+    }
+  ]
+}

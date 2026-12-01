@@ -1,0 +1,131 @@
+{
+  "condition_id": "proto-copd",
+  "condition": "COPD",
+  "name": "Chronic Obstructive Pulmonary Disease (COPD)",
+  "languages": ["en", "hi"],
+  "questions": [
+    {
+      "id": "q_breath",
+      "field": "breathlessness",
+      "type": "scale",
+      "min": 0,
+      "max": 10,
+      "confirm": false,
+      "text": {
+        "en": "On a scale from 0 to 10, how severe is your shortness of breath today?",
+        "hi": "0 se 10 ke paimane par, aaj aapko saans phoolne ki kitni takleef hai?"
+      },
+      "relevance": "Tracks acute COPD exacerbation dyspnea"
+    },
+    {
+      "id": "q_spo2",
+      "field": "spo2",
+      "type": "number",
+      "min": 50,
+      "max": 100,
+      "confirm": true,
+      "text": {
+        "en": "If you have a pulse oximeter, what is your oxygen saturation percentage today?",
+        "hi": "Agar aapke paas pulse oximeter hai, toh aaj aapka oxygen level (SpO2) kitna hai?"
+      },
+      "relevance": "Detects hypoxemia early"
+    },
+    {
+      "id": "q_temp",
+      "field": "temperature_c",
+      "type": "number",
+      "min": 30.0,
+      "max": 45.0,
+      "confirm": true,
+      "text": {
+        "en": "What is your body temperature in degrees Celsius today? Say normal if around 37.",
+        "hi": "Aaj aapke sharir ka taapman Celsius mein kitna hai? Samanya ho toh normal bolein."
+      },
+      "relevance": "Infection is a common trigger for COPD flare-ups"
+    },
+    {
+      "id": "q_sputum",
+      "field": "wound_status",
+      "type": "choice",
+      "choices": ["clean", "redness", "swelling", "discharge", "opening"],
+      "confirm": false,
+      "text": {
+        "en": "Is your phlegm or mucus clear/normal, or is there increased yellow/green discharge?",
+        "hi": "Kya aapka balgam samanya/saaf hai, ya peela/hara discharge badh gaya hai?"
+      },
+      "relevance": "Purulent sputum suggests bacterial COPD exacerbation"
+    },
+    {
+      "id": "q_pain",
+      "field": "pain_score",
+      "type": "scale",
+      "min": 0,
+      "max": 10,
+      "confirm": true,
+      "text": {
+        "en": "From 0 to 10, do you have any chest tightness or discomfort today?",
+        "hi": "0 se 10 ke beech, aaj aapke seene mein jakdan ya dard kitna hai?"
+      },
+      "relevance": "Screens for chest discomfort or severe distress"
+    },
+    {
+      "id": "q_meds",
+      "field": "med_adherence",
+      "type": "boolean",
+      "confirm": false,
+      "text": {
+        "en": "Did you take all of your prescribed inhalers and nebulizer treatments today?",
+        "hi": "Kya aapne aaj apne sabhi inhaler aur dawaiyan samay par li hain?"
+      },
+      "relevance": "Bronchodilator and steroid adherence"
+    }
+  ],
+  "red_flag_rules": [
+    {
+      "id": "copd_low_spo2",
+      "description": "Low oxygen saturation (SpO2 <= 89%)",
+      "field": "spo2",
+      "op": "lte",
+      "value": 89,
+      "points": 55,
+      "hard": true,
+      "emergency": true
+    },
+    {
+      "id": "copd_breathlessness",
+      "description": "Severe breathlessness (score >= 6 / 10)",
+      "field": "breathlessness",
+      "op": "gte",
+      "value": 6,
+      "points": 50,
+      "hard": true
+    },
+    {
+      "id": "copd_fever",
+      "description": "Fever >= 38.0 C",
+      "field": "temperature_c",
+      "op": "gte",
+      "value": 38.0,
+      "points": 40,
+      "hard": true
+    },
+    {
+      "id": "copd_sputum_change",
+      "description": "Increased or purulent sputum discharge",
+      "field": "wound_status",
+      "op": "in",
+      "value": ["discharge", "redness"],
+      "points": 35,
+      "hard": false
+    },
+    {
+      "id": "copd_med_missed",
+      "description": "Missed prescribed COPD inhaler / medication",
+      "field": "med_adherence",
+      "op": "eq",
+      "value": false,
+      "points": 30,
+      "hard": false
+    }
+  ]
+}

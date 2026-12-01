@@ -1,0 +1,110 @@
+{
+  "condition_id": "proto-pneumonia",
+  "condition": "Post-Pneumonia",
+  "name": "Post-Pneumonia Recovery",
+  "languages": ["en", "hi"],
+  "questions": [
+    {
+      "id": "q_temp",
+      "field": "temperature_c",
+      "type": "number",
+      "min": 30.0,
+      "max": 45.0,
+      "confirm": true,
+      "text": {
+        "en": "What is your body temperature in degrees Celsius today? Say normal if around 37.",
+        "hi": "Aaj aapke sharir ka taapman Celsius mein kitna hai? Samanya ho toh normal bolein."
+      },
+      "relevance": "Recurrent fever suggests unresolved or worsening infection"
+    },
+    {
+      "id": "q_breath",
+      "field": "breathlessness",
+      "type": "scale",
+      "min": 0,
+      "max": 10,
+      "confirm": false,
+      "text": {
+        "en": "On a scale from 0 to 10, how hard is it to breathe today?",
+        "hi": "0 se 10 ke beech, aaj aapko saans lene mein kitni kathinai ho rahi hai?"
+      },
+      "relevance": "Monitors respiratory recovery"
+    },
+    {
+      "id": "q_spo2",
+      "field": "spo2",
+      "type": "number",
+      "min": 50,
+      "max": 100,
+      "confirm": true,
+      "text": {
+        "en": "What is your oxygen saturation percentage (SpO2) today?",
+        "hi": "Aaj aapka oxygen saturation (SpO2) kitne pratishat hai?"
+      },
+      "relevance": "Hypoxemia check"
+    },
+    {
+      "id": "q_pain",
+      "field": "pain_score",
+      "type": "scale",
+      "min": 0,
+      "max": 10,
+      "confirm": true,
+      "text": {
+        "en": "From 0 to 10, do you have chest pain when taking a deep breath or coughing?",
+        "hi": "0 se 10 ke beech, gehri saans lene ya khansne par seene mein dard kitna hai?"
+      },
+      "relevance": "Pleuritic chest pain screening"
+    },
+    {
+      "id": "q_meds",
+      "field": "med_adherence",
+      "type": "boolean",
+      "confirm": false,
+      "text": {
+        "en": "Have you taken all doses of your prescribed antibiotics today?",
+        "hi": "Kya aapne aaj apni sabhi antibiotic dawaiyan samay par li hain?"
+      },
+      "relevance": "Antibiotic completion prevents relapse"
+    }
+  ],
+  "red_flag_rules": [
+    {
+      "id": "pna_fever",
+      "description": "Persistent or recurrent fever >= 38.0 C",
+      "field": "temperature_c",
+      "op": "gte",
+      "value": 38.0,
+      "points": 45,
+      "hard": true
+    },
+    {
+      "id": "pna_low_spo2",
+      "description": "Low oxygen saturation (SpO2 <= 91%)",
+      "field": "spo2",
+      "op": "lte",
+      "value": 91,
+      "points": 55,
+      "hard": true,
+      "emergency": true
+    },
+    {
+      "id": "pna_breathlessness",
+      "description": "Worsening breathlessness >= 6 / 10",
+      "field": "breathlessness",
+      "op": "gte",
+      "value": 6,
+      "points": 50,
+      "hard": true
+    },
+    {
+      "id": "pna_med_missed",
+      "description": "Missed antibiotic dose",
+      "field": "med_adherence",
+      "op": "eq",
+      "value": false,
+      "points": 35,
+      "hard": false
+    }
+  ]
+}

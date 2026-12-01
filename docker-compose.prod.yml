@@ -1,0 +1,57 @@
+# Production override: PostgreSQL 16 + build-time public URLs for frontend
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-carebridge}
+      POSTGRES_USER: ${POSTGRES_USER:-carebridge}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-carebridge-change-me}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-carebridge} -d ${POSTGRES_DB:-carebridge}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  db_agent:
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-carebridge}:${POSTGRES_PASSWORD:-carebridge-change-me}@postgres:5432/${POSTGRES_DB:-carebridge}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  brain_agent:
+    restart: unless-stopped
+
+  communication_agent:
+    restart: unless-stopped
+
+  scheduler:
+    restart: unless-stopped
+
+  whatsapp_gateway:
+    restart: unless-stopped
+
+  frontend:
+    restart: unless-stopped
+    build:
+      context: ./frontend/nextjs-dashboard
+      dockerfile: ../../infra/Dockerfile.frontend
+      args:
+        NEXT_PUBLIC_DB_AGENT_URL: ${NEXT_PUBLIC_DB_AGENT_URL:-http://localhost:8003}
+        NEXT_PUBLIC_BRAIN_AGENT_URL: ${NEXT_PUBLIC_BRAIN_AGENT_URL:-http://localhost:8001}
+        NEXT_PUBLIC_COMM_AGENT_URL: ${NEXT_PUBLIC_COMM_AGENT_URL:-http://localhost:8002}
+        NEXT_PUBLIC_SCHEDULER_URL: ${NEXT_PUBLIC_SCHEDULER_URL:-http://localhost:8004}
+
+volumes:
+  postgres_data:
