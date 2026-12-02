@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { api, ProtocolItem } from "@/lib/api";
+import { api, ProtocolItem, warmupBackend } from "@/lib/api";
 import { useDoctor } from "@/lib/doctor-context";
 
 type AuthMode = "staff" | "customer" | "register";
@@ -53,6 +53,7 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    warmupBackend();
     api.getProtocols().then(setProtocols).catch(() => {});
   }, []);
 

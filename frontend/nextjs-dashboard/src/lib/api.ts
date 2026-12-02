@@ -10,23 +10,52 @@ function getAuthHeaders(): Record<string, string> {
 }
 
 async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...getAuthHeaders(),
-      ...options?.headers,
-    },
-  });
-  if (!res.ok) {
-    let msg = `${res.status} ${res.statusText}`;
+  const maxAttempts = 3;
+  let lastErr: unknown;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
-      const errBody = await res.json();
-      if (errBody?.detail) msg = String(errBody.detail);
-    } catch {}
-    throw new Error(msg);
+      const res = await fetch(url, {
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          ...getAuthHeaders(),
+          ...options?.headers,
+        },
+      });
+      if (!res.ok) {
+        if ((res.status === 502 || res.status === 503 || res.status === 504) && attempt < maxAttempts) {
+          await new Promise((r) => setTimeout(r, 2500));
+          continue;
+        }
+        let msg = `${res.status} ${res.statusText}`;
+        try {
+          const errBody = await res.json();
+          if (errBody?.detail) msg = String(errBody.detail);
+        } catch {}
+        throw new Error(msg);
+      }
+      return res.json();
+    } catch (err) {
+      lastErr = err;
+      const isNetworkErr = err instanceof TypeError;
+      if (isNetworkErr && attempt < maxAttempts) {
+        await new Promise((r) => setTimeout(r, 2500));
+        continue;
+      }
+      if (isNetworkErr) {
+        throw new Error(
+          `Cannot reach backend (${url}). If hosted on Render free tier, wait ~30s for wake-up and try again.`
+        );
+      }
+      throw err;
+    }
   }
-  return res.json();
+  throw lastErr instanceof Error ? lastErr : new Error("Request failed");
+}
+
+export function warmupBackend(): void {
+  fetch(`${DB_AGENT_URL}/health`, { cache: "no-store" }).catch(() => {});
 }
 
 export function getAlertsWsUrl(): string {
